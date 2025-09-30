@@ -2,6 +2,8 @@ import os
 import sys
 import random
 import pygame as pg
+import time
+import math
 
 
 WIDTH, HEIGHT = 1100, 650
@@ -25,6 +27,45 @@ def check_bound(rct: pg.Rect) -> tuple[bool, bool]:
     if rct.top < 0 or HEIGHT < rct.bottom:  #縦方向のはみ出し
         tate = False
     return yoko, tate
+
+def gameover(screen: pg.Surface) -> None:
+    """ゲームオーバーを表示する関数"""
+    aa_img = pg.Surface((WIDTH, HEIGHT)) #空のSurface
+    pg.draw.rect(aa_img,(0, 0, 0),pg.Rect(0,0,WIDTH, HEIGHT))
+    aa_img.set_alpha(200)  #透明度0~255
+    fonto=pg.font.Font(None, 80)
+    txt=fonto.render("GAME OVER", True, (255, 255, 255))
+    txt_rct = txt.get_rect()
+    txt_rct.center = (WIDTH//2, HEIGHT//2)
+    aa_img.blit(txt, txt_rct)
+    kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 2.0)
+    kk_rct = kk_img.get_rect()
+    kk_rct.center = (WIDTH//4, HEIGHT//2)
+    aa_img.blit(kk_img, kk_rct)
+    kk_rct.center = (WIDTH//1.3, HEIGHT//2)
+    aa_img.blit(kk_img, kk_rct)
+   
+    screen.blit(aa_img, [0,0])
+    pg.display.update()
+    time.sleep(5)
+
+
+def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
+    for r in range(1, 11):
+        bb_img = pg.Surface((20*r, 20*r))
+        pg.draw.circle(bb_img, (255, 0, 0), (10*r, 10*r), 10*r)  #赤い爆弾円
+        bb_img.set_colorkey((0, 0, 0))  # 四隅の黒い部分を透過
+        bb_img.append(bb_img)
+        bb_img.append(10*r)
+        return bb_img 
+bb_accs = [a for a in range(1, 11)]
+
+   
+
+
+
+
+  
 
 
 def main():
@@ -53,6 +94,7 @@ def main():
                 return
         screen.blit(bg_img, [0, 0]) 
         if kk_rct.colliderect(bb_rct):  #こうかとんと爆弾の衝突判定
+            gameover(screen)
             return #ゲームオーバー
 
         key_lst = pg.key.get_pressed()
