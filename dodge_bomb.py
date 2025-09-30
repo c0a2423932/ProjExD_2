@@ -1,5 +1,6 @@
 import os
 import sys
+import random
 import pygame as pg
 
 
@@ -11,6 +12,13 @@ pg.K_LEFT:(-5,0),
 pg.K_RIGHT:(5,0),
 }
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
+def check_bound(rct, scr_rct):
+    yoko, tate = True, True
+    if rct.left < 0 or WIDTH < rct.right:  #横方向のはみ出し
+        yoko = False
+    if rct.top < 0 or HEIGHT < rct.bottom:  #縦方向のはみ出し
+        tate = False
+    return yoko, tate
 
 
 def main():
@@ -20,6 +28,17 @@ def main():
     kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
+    bb_img = pg.Surface((20, 20) ) #空のSurface
+    pg.draw.circle(bb_img, (255, 0, 0), (10, 10), 10)  #赤い爆弾円
+    bb_img.set_colorkey((0, 0, 0))  # 四隅の黒い部分を透過
+    bb_rct=bb_img.get_rect()  #爆弾のRect
+    bb_rct.centerx=random.randint(0, WIDTH)  #爆弾座標
+    bb_rct.centery=random.randint(0, HEIGHT)  #爆弾座標
+
+    vx, vy = +5, +5  #爆弾の速度
+
+    
+
     clock = pg.time.Clock()
     tmr = 0
     while True:
@@ -32,8 +51,8 @@ def main():
         sum_mv = [0, 0]
         for key, mv in DELTA.items():
             if key_lst[key]:
-                sum_mv[0] += mv[0]#横方向の移動を加算
-                sum_mv[1] += mv[1]#縦方向の移動を加算
+                sum_mv[0] += mv[0]  #横方向の移動を加算
+                sum_mv[1] += mv[1]  #縦方向の移動を加算
         # if key_lst[pg.K_UP]:
         #     sum_mv[1] -= 5
         # if key_lst[pg.K_DOWN]:
@@ -43,7 +62,9 @@ def main():
         # if key_lst[pg.K_RIGHT]:
         #     sum_mv[0] += 5
         kk_rct.move_ip(sum_mv)
-        screen.blit(kk_img, kk_rct)
+        screen.blit(kk_img,kk_rct)  
+        bb_rct.move_ip(vx, vy)  #爆弾移動
+        screen.blit(bb_img, bb_rct)  #爆弾描画
         pg.display.update()
         tmr += 1
         clock.tick(50)
