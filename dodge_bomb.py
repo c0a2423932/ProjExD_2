@@ -42,7 +42,7 @@ def gameover(screen: pg.Surface) -> None:
     kk_rct = kk_img.get_rect()
     kk_rct.center = (WIDTH//4, HEIGHT//2)
     aa_img.blit(kk_img, kk_rct)
-    kk_rct.center = (WIDTH//1.3, HEIGHT//2)
+    kk_rct.center = (WIDTH//1.35, HEIGHT//2)
     aa_img.blit(kk_img, kk_rct)
    
     screen.blit(aa_img, [0,0])
@@ -51,14 +51,15 @@ def gameover(screen: pg.Surface) -> None:
 
 
 def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
+    bb_imgs = []
     for r in range(1, 11):
         bb_img = pg.Surface((20*r, 20*r))
         pg.draw.circle(bb_img, (255, 0, 0), (10*r, 10*r), 10*r)  #赤い爆弾円
         bb_img.set_colorkey((0, 0, 0))  # 四隅の黒い部分を透過
-        bb_img.append(bb_img)
-        bb_img.append(10*r)
-        return bb_img 
-bb_accs = [a for a in range(1, 11)]
+        bb_imgs.append(bb_img)
+    bb_accs = [a for a in range(1, 11)]
+    return bb_imgs, bb_accs
+
 
    
 
@@ -84,8 +85,8 @@ def main():
 
     vx, vy = +5, +5  #爆弾の速度
 
-    
-
+    bb_imgs, bb_accs = init_bb_imgs()
+   
     clock = pg.time.Clock()
     tmr = 0
     while True:
@@ -115,7 +116,10 @@ def main():
         if check_bound(kk_rct) != (True, True):
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])
         screen.blit(kk_img,kk_rct)  
-        bb_rct.move_ip(vx, vy)  #爆弾移動
+        avx=vx*bb_accs[min(tmr//500,9)]
+        avy=vy*bb_accs[min(tmr//500,9)]
+        bb_img=bb_imgs[min(tmr//500,9)]
+        bb_rct.move_ip(avx, avy)  #爆弾移動
         yoko, tate = check_bound(bb_rct)
         if not yoko:  #横方向にはみ出たら
             vx *= -1  #横方向速度を反転
