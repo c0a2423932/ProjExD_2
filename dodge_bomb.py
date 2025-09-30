@@ -34,11 +34,13 @@ def gameover(screen: pg.Surface) -> None:
     pg.draw.rect(aa_img,(0, 0, 0),pg.Rect(0,0,WIDTH, HEIGHT))
     aa_img.set_alpha(200)  #透明度0~255
     fonto=pg.font.Font(None, 80)
+    """白文字でGAME OVER"""
     txt=fonto.render("GAME OVER", True, (255, 255, 255))
     txt_rct = txt.get_rect()
     txt_rct.center = (WIDTH//2, HEIGHT//2)
     aa_img.blit(txt, txt_rct)
     kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 2.0)
+    """こうかとんを左右に2羽配置"""
     kk_rct = kk_img.get_rect()
     kk_rct.center = (WIDTH//4, HEIGHT//2)
     aa_img.blit(kk_img, kk_rct)
@@ -47,11 +49,14 @@ def gameover(screen: pg.Surface) -> None:
    
     screen.blit(aa_img, [0,0])
     pg.display.update()
+    """5秒間停止"""
     time.sleep(5)
 
-
+"""爆弾画像と加速度リストの初期化"""
 def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
+
     bb_imgs = []
+    """10段階の大きさの爆弾を用意"""
     for r in range(1, 11):
         bb_img = pg.Surface((20*r, 20*r))
         pg.draw.circle(bb_img, (255, 0, 0), (10*r, 10*r), 10*r)  #赤い爆弾円
@@ -59,14 +64,6 @@ def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
         bb_imgs.append(bb_img)
     bb_accs = [a for a in range(1, 11)]
     return bb_imgs, bb_accs
-
-
-   
-
-
-
-
-  
 
 
 def main():
@@ -84,7 +81,7 @@ def main():
     bb_rct.centery=random.randint(0, HEIGHT)  #爆弾座標
 
     vx, vy = +5, +5  #爆弾の速度
-
+    """爆弾画像と加速度リストの初期化"""
     bb_imgs, bb_accs = init_bb_imgs()
    
     clock = pg.time.Clock()
@@ -116,6 +113,7 @@ def main():
         if check_bound(kk_rct) != (True, True):
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])
         screen.blit(kk_img,kk_rct)  
+        """爆弾の加速度と大きさの変更"""
         avx=vx*bb_accs[min(tmr//500,9)]
         avy=vy*bb_accs[min(tmr//500,9)]
         bb_img=bb_imgs[min(tmr//500,9)]
